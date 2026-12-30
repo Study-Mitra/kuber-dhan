@@ -26,6 +26,7 @@ export default async function RootLayout({
       <head>
         <HeadNodes nodes={page.head} render={render} />
         <script src="/kd/elementor-waypoint.js" />
+        <script src="/kd/enquiry.js" defer />
         <link rel="stylesheet" href="/kd/site.css" />
       </head>
       <body {...toProps(page.bodyAttrs)} suppressHydrationWarning>

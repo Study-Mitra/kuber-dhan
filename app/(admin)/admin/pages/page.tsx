@@ -22,14 +22,6 @@ const PAGE_NAMES: Record<string, string> = {
   '/careers/': 'Careers',
   '/faq/': 'FAQ',
   '/team/': 'Team',
-  '/scheme/': 'All schemes',
-  '/scheme/saving-account/': 'Saving account',
-  '/scheme/fd/': 'Fixed deposit (FD)',
-  '/scheme/rd/': 'Recurring deposit (RD)',
-  '/scheme/mis/': 'Monthly income scheme (MIS)',
-  '/scheme/regular-loan/': 'Regular loan',
-  '/scheme/emergency-loan/': 'Emergency loan',
-  '/scheme/loan-against-deposit/': 'Loan against deposit',
 };
 
 const ORDER = Object.keys(PAGE_NAMES);
@@ -112,9 +104,6 @@ export default async function PagesList() {
 
       <h2>Main pages</h2>
       <PageTable rows={rows.filter((r) => !r.path.startsWith('/scheme/'))} />
-
-      <h2 style={{ marginTop: 24 }}>Schemes</h2>
-      <PageTable rows={rows.filter((r) => r.path.startsWith('/scheme/'))} />
     </AdminShell>
   );
 }

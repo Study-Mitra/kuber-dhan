@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { logout } from '@/app/(admin)/admin/logout/actions';
+import { countByStatus } from '@/lib/enquiries/store';
 import { getSiteSettings } from '@/lib/site/settings';
 
 export default async function AdminShell({
@@ -11,12 +12,13 @@ export default async function AdminShell({
   children,
 }: {
   email: string;
-  section?: 'pages' | 'settings';
+  section?: 'pages' | 'settings' | 'enquiries';
   title: string;
   subtitle?: string;
   actions?: ReactNode;
   children: ReactNode;
 }) {
+  const newEnquiries = (await countByStatus()).new;
   return (
     <div className="a-shell">
       <nav className="a-sidebar">
@@ -25,6 +27,10 @@ export default async function AdminShell({
         </div>
         <a className={`a-nav-link${section === 'pages' ? ' active' : ''}`} href="/admin/pages">
           Pages
+        </a>
+        <a className={`a-nav-link${section === 'enquiries' ? ' active' : ''}`} href="/admin/enquiries">
+          Enquiries
+          {newEnquiries > 0 ? <span className="a-nav-count">{newEnquiries}</span> : null}
         </a>
         <a className={`a-nav-link${section === 'settings' ? ' active' : ''}`} href="/admin/settings">
           Site settings

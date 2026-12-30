@@ -17,11 +17,16 @@ function tokenValues(s: SiteSettings): Record<string, string> {
     whatsappDigits: (s.whatsapp || s.phone).replace(/\D/g, ''),
     email: s.email,
     address: s.address,
+    workingTime: s.workingTime,
+    workingDays: s.workingDays,
+    upi: s.upi,
+    lunchText: s.lunchBreak ? `${s.lunchBreak} lunch break` : '',
+    weeklyOffText: s.weeklyOff ? `Weekly off: ${s.weeklyOff}` : '',
     facebook: s.facebook,
     instagram: s.instagram,
     youtube: s.youtube,
     twitter: s.twitter,
-    mapsUrl: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.shortName} Society, ${s.address}`)}`,
+    mapsUrl: s.mapsLink || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.shortName} Society, ${s.address}`)}`,
   };
 }
 
