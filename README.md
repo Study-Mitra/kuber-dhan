@@ -64,3 +64,4 @@ Every editable element gets a `data-kd-id` (`m-12` = 13th editable element of th
 - A real UPI QR code should be uploaded on Online Payment and in the footer (currently the emblem).
 # kuber-dhan
 # kuber-dhan
+# kuber-dhan
