@@ -1,0 +1,168 @@
+/* Site-wide layout fixes on top of the theme CSS. Colors live in lib/site/theme.ts, not here. */
+
+/* Theme rows use negative margins that push the page wider than the screen. */
+html,
+body {
+  overflow-x: clip;
+}
+
+/* Announcement bar: compact and pinned to the bottom on phones so it does not cover the header. */
+@media (max-width: 767px) {
+  .fb-9051 .fb-dialog {
+    position: fixed !important;
+    top: auto !important;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 6px 36px 6px 10px !important;
+  }
+  .fb-9051 .fb-dialog p.has-text-align-center {
+    font-size: 12px !important;
+    line-height: 1.4;
+    margin: 0;
+  }
+  .fb-9051 .firebox-block-button-element {
+    padding: 4px 10px !important;
+    font-size: 12px;
+  }
+}
+
+/* Modern polish: softer shapes, depth and motion. Same layout and content as before. */
+:root {
+  --kd-radius: 16px;
+  --kd-radius-sm: 10px;
+  --kd-shadow: 0 8px 24px rgba(82, 22, 13, 0.08);
+  --kd-shadow-hover: 0 16px 36px rgba(82, 22, 13, 0.16);
+  --kd-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Feature cards (Become a Member, Deposit Schemes...): shadow instead of a hard black frame. */
+.elementor-widget-ct_fancy_box > .elementor-widget-container {
+  border: 0 !important;
+  border-radius: var(--kd-radius);
+  overflow: hidden;
+  margin: 0 12px 24px;
+  background-color: #fff;
+  box-shadow: var(--kd-shadow);
+  transition: transform 0.3s var(--kd-ease), box-shadow 0.3s var(--kd-ease);
+}
+.elementor-widget-ct_fancy_box > .elementor-widget-container:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--kd-shadow-hover);
+}
+
+/* Scheme cards and news cards. */
+.elementor-widget-ct_service_carousel .grid-item-inner,
+.ct-blog-carousel .grid-item-inner,
+.ct-grid .item--inner {
+  border-radius: var(--kd-radius);
+  overflow: hidden;
+  box-shadow: var(--kd-shadow);
+  transition: transform 0.3s var(--kd-ease), box-shadow 0.3s var(--kd-ease);
+}
+.elementor-widget-ct_service_carousel .grid-item-inner:hover,
+.ct-blog-carousel .grid-item-inner:hover,
+.ct-grid .item--inner:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--kd-shadow-hover);
+}
+
+/* Photos and banners: rounded with depth instead of thick coloured frames. */
+.elementor-image-carousel .swiper-slide-image,
+.gallery .gallery-item img,
+.ct-gallery-carousel1 img,
+.elementor-widget-image img {
+  border-width: 0 !important;
+  border-radius: var(--kd-radius) !important;
+  box-shadow: var(--kd-shadow);
+}
+.elementor-image-box-img img {
+  border-radius: 50% !important;
+}
+
+/* Buttons: pill shape and a gentle lift on hover. */
+.elementor-button,
+a.btn,
+.rev-btn,
+.firebox-block-button-element {
+  border-radius: 999px !important;
+  transition: transform 0.2s var(--kd-ease), box-shadow 0.2s var(--kd-ease), background-color 0.2s;
+}
+.elementor-button:hover,
+a.btn:hover,
+.rev-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(82, 22, 13, 0.2);
+}
+.elementor-button {
+  border-width: 0 !important;
+}
+
+/* Floating contact icons on the left: rounded tabs with a little gap. */
+#side-menu-1 .sm-item {
+  margin-bottom: 6px;
+}
+#side-menu-1 .sm-link {
+  border-radius: 0 var(--kd-radius-sm) var(--kd-radius-sm) 0;
+  box-shadow: var(--kd-shadow);
+  overflow: hidden;
+}
+
+/* Header gets a soft shadow so it floats over the page. */
+#ct-header-wrap .ct-header-main,
+#ct-header-elementor {
+  box-shadow: 0 2px 16px rgba(82, 22, 13, 0.06);
+}
+
+/* Announcement bar matches the rounded style. */
+.fb-9051 .fb-dialog {
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .elementor-widget-ct_fancy_box > .elementor-widget-container,
+  .elementor-button,
+  a.btn {
+    transition: none;
+  }
+}
+
+/* Social links left empty in Site settings. */
+[data-kd-hidden] {
+  display: none !important;
+}
+.elementor-grid-item:has(> [data-kd-hidden]),
+#side-menu-1 .sm-item:has(> [data-kd-hidden]) {
+  display: none !important;
+}
+
+/* Phones: the theme's page row is shifted 15px left, which cut text off at the left edge. */
+@media (max-width: 767px) {
+  .content-row,
+  .elementor-inner-section > .elementor-container.elementor-column-gap-extended,
+  .elementor-widget-image > .elementor-widget-container {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+  .elementor-inner-section > .elementor-container.elementor-column-gap-extended {
+    width: auto !important;
+  }
+  /* Managing Committee: two cards per row instead of one very tall column. */
+  .ct-team-grid .grid-item,
+  .ct-team-grid .grid-sizer {
+    flex: 0 0 50%;
+    max-width: 50%;
+    width: 50%;
+  }
+  .ct-team-grid .item--title {
+    font-size: 15px;
+  }
+  .elementor-image-box-img img {
+    max-width: 140px;
+  }
+}
