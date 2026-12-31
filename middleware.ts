@@ -10,7 +10,7 @@ import { jwtVerify } from 'jose';
  */
 const SESSION_COOKIE = 'kd_admin_session';
 
-const PUBLIC_PATHS = ['/admin/login', '/admin/api/login'];
+const PUBLIC_PATHS = ['/admin/login'];
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -19,6 +19,12 @@ export async function middleware(request: NextRequest) {
     const themed = request.nextUrl.clone();
     themed.pathname = `/theme-css${pathname.slice('/wp-content'.length)}`;
     return NextResponse.rewrite(themed);
+  }
+
+  if (pathname === '/index' || pathname.startsWith('/index/')) {
+    const home = request.nextUrl.clone();
+    home.pathname = '/';
+    return NextResponse.redirect(home, 308);
   }
 
   if (!pathname.startsWith('/admin')) return NextResponse.next();
@@ -46,5 +52,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/wp-content/:path*'],
+  matcher: ['/admin/:path*', '/wp-content/:path*', '/index', '/index/:path*'],
 };

@@ -30,6 +30,7 @@ export default function LoginForm({ next }: { next: string }) {
           name="email"
           type="email"
           autoComplete="username"
+          defaultValue={state.email ?? ''}
           required
           autoFocus
         />

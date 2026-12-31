@@ -1,5 +1,6 @@
 import { getDb } from '@/lib/mongodb';
 import bcrypt from 'bcryptjs';
+import { attemptKey, clearFailures, recordAttempt } from '@/lib/admin/rate-limit';
 
 /**
  * Verify an admin's email and password.
@@ -30,4 +31,17 @@ export async function verifyCredentials(email: string, password: string): Promis
   const hash = user?.passwordHash ?? DUMMY_HASH;
   const ok = await bcrypt.compare(password, hash);
   return Boolean(user) && ok;
+}
+
+export type LoginAttempt = 'ok' | 'invalid' | 'blocked';
+
+/** Rate-limited sign-in: 5 failures per email + IP in 15 minutes lock that pair out. */
+export async function attemptLogin(email: string, password: string): Promise<LoginAttempt> {
+  const key = await attemptKey(email);
+  if (await recordAttempt(key)) return 'blocked';
+  if (await verifyCredentials(email, password)) {
+    await clearFailures(key);
+    return 'ok';
+  }
+  return 'invalid';
 }

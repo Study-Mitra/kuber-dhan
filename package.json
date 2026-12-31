@@ -5,8 +5,7 @@
   "scripts": {
     "dev": "next dev -p 4100",
     "build": "next build",
-    "start": "next start -p 4100",
-    "scrape": "node scripts/scrape.mjs"
+    "start": "next start -p 4100"
   },
   "dependencies": {
     "next": "16.2.12",

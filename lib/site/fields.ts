@@ -16,15 +16,21 @@ export type SiteSettings = {
   instagram: string;
   youtube: string;
   twitter: string;
+  announcementOn: string;
+  announcementText: string;
+  announcementButton: string;
+  announcementLink: string;
 };
 
 export type SettingField = {
   key: keyof SiteSettings;
   label: string;
-  group: 'Society' | 'Contact' | 'Office hours & payment' | 'Social media';
+  group: 'Society' | 'Contact' | 'Office hours & payment' | 'Announcement bar' | 'Social media';
   hint?: string;
   optional?: boolean;
   url?: boolean;
+  link?: boolean;
+  choices?: { value: string; label: string }[];
 };
 
 export const SETTING_FIELDS: SettingField[] = [
@@ -41,6 +47,10 @@ export const SETTING_FIELDS: SettingField[] = [
   { key: 'lunchBreak', group: 'Office hours & payment', label: 'Lunch break', hint: 'e.g. 2 PM to 3 PM. Leave empty to hide.', optional: true },
   { key: 'weeklyOff', group: 'Office hours & payment', label: 'Weekly off', hint: 'e.g. Tuesday. Leave empty to hide.', optional: true },
   { key: 'upi', group: 'Office hours & payment', label: 'UPI ID', hint: 'Shown in the footer as "UPI: …", e.g. kuberdhan@sbi.' },
+  { key: 'announcementOn', group: 'Announcement bar', label: 'Show announcement bar', hint: 'The bar at the top of every page.', choices: [{ value: 'on', label: 'Show' }, { value: 'off', label: 'Hide' }] },
+  { key: 'announcementText', group: 'Announcement bar', label: 'Message' },
+  { key: 'announcementButton', group: 'Announcement bar', label: 'Button text' },
+  { key: 'announcementLink', group: 'Announcement bar', label: 'Button link', hint: 'e.g. /membership/ or https://… Leave empty to open the office on Google Maps.', optional: true, link: true },
   { key: 'facebook', group: 'Social media', label: 'Facebook page link', optional: true, url: true, hint: 'Leave any of these empty to hide that icon.' },
   { key: 'instagram', group: 'Social media', label: 'Instagram link', optional: true, url: true },
   { key: 'youtube', group: 'Social media', label: 'YouTube channel link', optional: true, url: true },
@@ -66,4 +76,8 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   instagram: '',
   youtube: '',
   twitter: '',
+  announcementOn: 'on',
+  announcementText: 'Every new member gets a free gift from Kuber Dhan Society',
+  announcementButton: 'Visit Us',
+  announcementLink: '',
 };

@@ -29,17 +29,27 @@ export default function SettingsForm({ initial }: { initial: SiteSettings }) {
       {GROUPS.map((group) => (
         <section key={group} style={{ marginBottom: 24 }}>
           <h2>{group}</h2>
-          {SETTING_FIELDS.filter((f) => f.group === group).map(({ key, label, hint, optional, url }) => (
+          {SETTING_FIELDS.filter((f) => f.group === group).map(({ key, label, hint, optional, url, choices }) => (
             <Field key={key} label={label} hint={hint} htmlFor={`kd-setting-${key}`}>
-              <input
-                id={`kd-setting-${key}`}
-                className="a-input"
-                type={url ? 'url' : 'text'}
-                placeholder={url ? 'https://…' : undefined}
-                value={values[key]}
-                onChange={(e) => setValues({ ...values, [key]: e.target.value })}
-                required={!optional}
-              />
+              {choices ? (
+                <select id={`kd-setting-${key}`} className="a-select" value={values[key]} onChange={(e) => setValues({ ...values, [key]: e.target.value })}>
+                  {choices.map((c) => (
+                    <option key={c.value} value={c.value}>
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  id={`kd-setting-${key}`}
+                  className="a-input"
+                  type={url ? 'url' : 'text'}
+                  placeholder={url ? 'https://…' : undefined}
+                  value={values[key]}
+                  onChange={(e) => setValues({ ...values, [key]: e.target.value })}
+                  required={!optional}
+                />
+              )}
             </Field>
           ))}
         </section>

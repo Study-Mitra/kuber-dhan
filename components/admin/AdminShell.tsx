@@ -12,7 +12,7 @@ export default async function AdminShell({
   children,
 }: {
   email: string;
-  section?: 'pages' | 'settings' | 'enquiries';
+  section?: 'pages' | 'menu' | 'settings' | 'enquiries' | 'history' | 'account' | 'users';
   title: string;
   subtitle?: string;
   actions?: ReactNode;
@@ -28,12 +28,24 @@ export default async function AdminShell({
         <a className={`a-nav-link${section === 'pages' ? ' active' : ''}`} href="/admin/pages">
           Pages
         </a>
+        <a className={`a-nav-link${section === 'menu' ? ' active' : ''}`} href="/admin/menu">
+          Menu
+        </a>
         <a className={`a-nav-link${section === 'enquiries' ? ' active' : ''}`} href="/admin/enquiries">
           Enquiries
           {newEnquiries > 0 ? <span className="a-nav-count">{newEnquiries}</span> : null}
         </a>
+        <a className={`a-nav-link${section === 'history' ? ' active' : ''}`} href="/admin/history">
+          History
+        </a>
         <a className={`a-nav-link${section === 'settings' ? ' active' : ''}`} href="/admin/settings">
           Site settings
+        </a>
+        <a className={`a-nav-link${section === 'users' ? ' active' : ''}`} href="/admin/users">
+          Admin users
+        </a>
+        <a className={`a-nav-link${section === 'account' ? ' active' : ''}`} href="/admin/account">
+          Your account
         </a>
         <a className="a-nav-link" href="/" target="_blank" rel="noreferrer">
           View site

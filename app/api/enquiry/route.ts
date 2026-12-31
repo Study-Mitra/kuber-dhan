@@ -1,17 +1,13 @@
 import { createHash } from 'node:crypto';
 import { countRecentFromIp, saveEnquiry } from '@/lib/enquiries/store';
 import { validateEnquiry } from '@/lib/enquiries/validate';
+import { clientIp } from '@/lib/request-ip';
 
 export const dynamic = 'force-dynamic';
 
 const RATE_LIMIT = 5;
 const RATE_WINDOW_MS = 10 * 60 * 1000;
 const MIN_FILL_MS = 2000;
-
-function clientIp(request: Request): string {
-  const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
-  return forwarded || request.headers.get('x-real-ip') || 'unknown';
-}
 
 export async function POST(request: Request) {
   let body: unknown;
@@ -29,7 +25,7 @@ export async function POST(request: Request) {
   const result = validateEnquiry(body);
   if (!result.ok) return Response.json({ ok: false, error: result.error }, { status: 400 });
 
-  const ipHash = createHash('sha256').update(clientIp(request)).digest('hex');
+  const ipHash = createHash('sha256').update(clientIp(request.headers)).digest('hex');
 
   try {
     if ((await countRecentFromIp(ipHash, RATE_WINDOW_MS)) >= RATE_LIMIT) {

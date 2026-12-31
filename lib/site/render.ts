@@ -6,6 +6,7 @@ const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 
 function tokenValues(s: SiteSettings): Record<string, string> {
   const digits = s.phone.replace(/\D/g, '');
+  const mapsUrl = s.mapsLink || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.shortName} Society, ${s.address}`)}`;
   return {
     shortName: s.shortName,
     SHORTNAME: s.shortName.toUpperCase(),
@@ -26,11 +27,14 @@ function tokenValues(s: SiteSettings): Record<string, string> {
     instagram: s.instagram,
     youtube: s.youtube,
     twitter: s.twitter,
-    mapsUrl: s.mapsLink || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.shortName} Society, ${s.address}`)}`,
+    announcementText: s.announcementText,
+    announcementButton: s.announcementButton,
+    announcementUrl: s.announcementLink || mapsUrl,
+    mapsUrl,
   };
 }
 
-/** Replace {{token}} placeholders (written by scripts/rebrand.mjs) with the current site settings. */
+/** Replace {{token}} placeholders with the current site settings. */
 export function fillTokens(text: string, settings: SiteSettings, html: boolean): string {
   const values = tokenValues(settings);
   // A link whose setting is empty (e.g. no YouTube channel) is hidden by site.css instead of pointing nowhere.

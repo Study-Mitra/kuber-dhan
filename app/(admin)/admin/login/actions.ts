@@ -1,10 +1,10 @@
 'use server';
 
 import { redirect } from 'next/navigation';
-import { verifyCredentials } from '@/lib/admin/login';
+import { attemptLogin } from '@/lib/admin/login';
 import { createSessionToken, setSessionCookie } from '@/lib/admin/auth';
 
-export type LoginState = { error: string | null };
+export type LoginState = { error: string | null; email?: string };
 
 /**
  * Sign in.
@@ -22,11 +22,12 @@ export async function login(_prev: LoginState, formData: FormData): Promise<Logi
   const password = String(formData.get('password') ?? '');
   const next = String(formData.get('next') ?? '');
 
-  if (!email || !password) return { error: 'Invalid email or password.' };
+  if (!email || !password) return { error: 'Invalid email or password.', email };
 
-  const ok = await verifyCredentials(email, password);
+  const result = await attemptLogin(email, password);
+  if (result === 'blocked') return { error: 'Too many attempts. Try again in 15 minutes.', email };
   // Deliberately identical for an unknown email and a wrong password.
-  if (!ok) return { error: 'Invalid email or password.' };
+  if (result !== 'ok') return { error: 'Invalid email or password.', email };
 
   await setSessionCookie(await createSessionToken(email.trim().toLowerCase()));
 

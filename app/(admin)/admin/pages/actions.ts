@@ -3,8 +3,9 @@
 import { revalidatePath } from 'next/cache';
 import { getSession } from '@/lib/admin/auth';
 import { applyEdit, changeItem, readElement, versionOf, type EditableElement, type ElementEdit, type ItemChange, type Region } from '@/lib/cms/annotate';
-import { savePageFields, saveChromeRegion, saveMedia, type Seo } from '@/lib/cms/store';
-import { getChrome, getPage } from '@/lib/content';
+import { regionHtml, saveRegionHtml, savePageSeo } from '@/lib/cms/save';
+import { saveMedia, type Seo } from '@/lib/cms/store';
+import { getPage } from '@/lib/content';
 
 export type LoadResult = { ok: true; element: EditableElement; region: Region; version: string } | { ok: false; error: string };
 export type SaveResult = { ok: true } | { ok: false; error: string };
@@ -16,11 +17,6 @@ const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 
 async function requireEmail(): Promise<string | null> {
   return (await getSession())?.email ?? null;
-}
-
-async function regionHtml(slug: string, region: Region): Promise<string | null> {
-  if (region === 'main') return (await getPage(slug))?.main ?? null;
-  return (await getChrome())[region];
 }
 
 function regionOf(id: string): Region | null {
@@ -49,8 +45,7 @@ export async function saveElement(slug: string, id: string, version: string, edi
   const next = applyEdit(html, region, id, edit);
   if (next === null) return { ok: false, error: 'This element no longer exists. Reload the page.' };
 
-  if (region === 'main') await savePageFields(slug, { main: next }, email);
-  else await saveChromeRegion(region, next, email);
+  await saveRegionHtml(slug, region, next, email);
   revalidatePath('/', 'layout');
   return { ok: true };
 }
@@ -66,8 +61,7 @@ export async function changeListItem(slug: string, id: string, version: string, 
   const next = changeItem(html, region, id, change);
   if (next === null) return { ok: false, error: 'This item can no longer be found. Reload the page.' };
 
-  if (region === 'main') await savePageFields(slug, { main: next }, email);
-  else await saveChromeRegion(region, next, email);
+  await saveRegionHtml(slug, region, next, email);
   revalidatePath('/', 'layout');
   return { ok: true };
 }
@@ -78,7 +72,7 @@ export async function saveSeo(slug: string, seo: Seo): Promise<SaveResult> {
   if (!(await getPage(slug))) return { ok: false, error: 'Page not found.' };
   const title = seo.title.trim();
   if (!title) return { ok: false, error: 'Title cannot be empty.' };
-  await savePageFields(slug, { seo: { title, description: seo.description.trim() } }, email);
+  await savePageSeo(slug, { title, description: seo.description.trim() }, email);
   revalidatePath('/', 'layout');
   return { ok: true };
 }

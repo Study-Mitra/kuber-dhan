@@ -27,6 +27,7 @@ export default async function LoginPage({
         <h1>Site Admin</h1>
         <p className="sub">Sign in to edit the website.</p>
         <LoginForm next={next} />
+        <p className="a-panel-note">Forgot your password? Ask another admin to reset it from Admin users.</p>
       </div>
     </div>
   );

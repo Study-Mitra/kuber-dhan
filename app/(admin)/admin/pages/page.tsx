@@ -1,32 +1,19 @@
 import { redirect } from 'next/navigation';
 import { getSession } from '@/lib/admin/auth';
+import { listRoutes } from '@/lib/cms/routes';
 import { listPageOverrides } from '@/lib/cms/store';
 import { getBasePage, listSlugs } from '@/lib/content';
+import { PAGE_NAMES } from '@/lib/admin/page-names';
 import AdminShell from '@/components/admin/AdminShell';
+import PageRouteControls from '@/components/admin/PageRouteControls';
 
 export const metadata = { title: 'Pages — Site Admin', robots: { index: false, follow: false } };
 
 export const dynamic = 'force-dynamic';
 
-const PAGE_NAMES: Record<string, string> = {
-  '/': 'Home',
-  '/about/': 'About us',
-  '/membership/': 'Membership',
-  '/deposit-schemes/': 'Deposit schemes',
-  '/loan-plans/': 'Loan plans',
-  '/kanyadaan-yojna/': 'Kanyadaan Yojna',
-  '/gallery/': 'Gallery',
-  '/news/': 'News & events',
-  '/online-payment/': 'Online payment',
-  '/contact/': 'Contact us',
-  '/careers/': 'Careers',
-  '/faq/': 'FAQ',
-  '/team/': 'Team',
-};
-
 const ORDER = Object.keys(PAGE_NAMES);
 
-type Row = { slug: string; path: string; name: string; edited: string | null };
+type Row = { slug: string; path: string; original: string; hidden: boolean; name: string; edited: string | null };
 
 function PageTable({ rows }: { rows: Row[] }) {
   return (
@@ -35,6 +22,7 @@ function PageTable({ rows }: { rows: Row[] }) {
         <thead>
           <tr>
             <th>Page</th>
+            <th>Address</th>
             <th>Last change</th>
             <th />
           </tr>
@@ -43,17 +31,16 @@ function PageTable({ rows }: { rows: Row[] }) {
           {rows.map((r) => (
             <tr key={r.slug}>
               <td>
-                <strong>{r.name}</strong>
-                <div className="a-panel-note">{r.path}</div>
+                <strong>{r.name}</strong>{' '}
+                {r.hidden ? <span className="a-badge">Hidden</span> : null}
+              </td>
+              <td>
+                {r.path}
+                {r.path !== r.original ? <div className="a-panel-note">Original: {r.original}</div> : null}
               </td>
               <td>{r.edited ?? <span className="a-badge">Not changed yet</span>}</td>
-              <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
-                <a className="a-btn" href={r.path} target="_blank" rel="noreferrer">
-                  View
-                </a>{' '}
-                <a className="a-btn a-btn-primary" href={`/admin/pages/${r.slug}`}>
-                  Edit
-                </a>
+              <td style={{ textAlign: 'right' }}>
+                <PageRouteControls slug={r.slug} path={r.path} original={r.original} hidden={r.hidden} isHome={r.slug === 'index'} />
               </td>
             </tr>
           ))}
@@ -68,18 +55,22 @@ export default async function PagesList() {
   if (!session) redirect('/admin/login?next=%2Fadmin%2Fpages');
 
   const edits = new Map((await listPageOverrides()).map((o) => [o.slug, o]));
+  const routes = new Map((await listRoutes()).map((r) => [r.slug, r]));
   const rows: Row[] = listSlugs()
     .map((slug) => {
-      const path = getBasePage(slug)!.path!;
+      const original = getBasePage(slug)!.path!;
       const edit = edits.get(slug);
+      const route = routes.get(slug);
       return {
         slug,
-        path,
-        name: PAGE_NAMES[path] ?? path,
+        path: route?.path ?? original,
+        original,
+        hidden: Boolean(route?.hidden),
+        name: PAGE_NAMES[original] ?? original,
         edited: edit ? edit.updatedAt.toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }) : null,
       };
     })
-    .sort((a, b) => (ORDER.indexOf(a.path) + 1 || 99) - (ORDER.indexOf(b.path) + 1 || 99));
+    .sort((a, b) => (ORDER.indexOf(a.original) + 1 || 99) - (ORDER.indexOf(b.original) + 1 || 99));
 
   return (
     <AdminShell email={session.email} title="Your website" subtitle="Every page of the website. Click Edit to change its words, photos or links.">
@@ -103,7 +94,7 @@ export default async function PagesList() {
       </div>
 
       <h2>Main pages</h2>
-      <PageTable rows={rows.filter((r) => !r.path.startsWith('/scheme/'))} />
+      <PageTable rows={rows.filter((r) => !r.original.startsWith('/scheme/'))} />
     </AdminShell>
   );
 }

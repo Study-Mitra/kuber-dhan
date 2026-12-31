@@ -1,5 +1,6 @@
 import { SignJWT, jwtVerify } from 'jose';
 import { cookies } from 'next/headers';
+import { getUser } from '@/lib/admin/users';
 
 /**
  * Admin session handling.
@@ -23,7 +24,7 @@ function secretKey(): Uint8Array {
   return new TextEncoder().encode(secret);
 }
 
-export type SessionPayload = { email: string };
+export type SessionPayload = { email: string; iat?: number };
 
 export async function createSessionToken(email: string): Promise<string> {
   return new SignJWT({ email })
@@ -37,7 +38,7 @@ export async function verifySessionToken(token: string): Promise<SessionPayload 
   try {
     const { payload } = await jwtVerify(token, secretKey());
     if (typeof payload.email !== 'string') return null;
-    return { email: payload.email };
+    return { email: payload.email, iat: payload.iat };
   } catch {
     return null;
   }
@@ -64,5 +65,12 @@ export async function getSession(): Promise<SessionPayload | null> {
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
   if (!token) return null;
-  return verifySessionToken(token);
+  const session = await verifySessionToken(token);
+  if (!session) return null;
+
+  // A removed admin, or a token older than the last password change, is signed out at once.
+  const user = await getUser(session.email);
+  if (!user) return null;
+  if (user.passwordChangedAt && (session.iat ?? 0) < Math.floor(user.passwordChangedAt.getTime() / 1000)) return null;
+  return session;
 }

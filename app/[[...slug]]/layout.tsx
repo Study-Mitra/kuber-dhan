@@ -3,8 +3,18 @@ import HeadNodes from '@/components/HeadNodes';
 import RawHtml from '@/components/RawHtml';
 import Header from '@/components/chrome/Header';
 import Footer from '@/components/chrome/Footer';
-import { getChrome, getPage, slugFromSegments, toProps, NOT_FOUND_SLUG } from '@/lib/content';
+import { effectivePath, getChrome, getPage, resolvePage, toProps, withPath, NOT_FOUND_SLUG, type PageData, type Resolved } from '@/lib/content';
+import { withoutAnnouncement } from '@/lib/site/announcement';
 import { getRenderer } from '@/lib/site/render';
+import { getSiteSettings } from '@/lib/site/settings';
+
+async function loadPage(resolved: Resolved): Promise<PageData> {
+  if (resolved.kind === 'page') {
+    const [page, path] = await Promise.all([getPage(resolved.slug), effectivePath(resolved.slug)]);
+    if (page) return page.path && path && path !== page.path ? { ...page, path, head: withPath(page.head, page.path, path) } : { ...page, path };
+  }
+  return (await getPage(NOT_FOUND_SLUG))!;
+}
 
 // Root layout sits under the catch-all because <head>, body classes and the active menu differ per page; no globals.css on purpose.
 export default async function RootLayout({
@@ -15,10 +25,12 @@ export default async function RootLayout({
   params: Promise<{ slug?: string[] }>;
 }) {
   const { slug } = await params;
-  const [page, chrome, render] = await Promise.all([
-    getPage(slugFromSegments(slug)).then(async (p) => p ?? (await getPage(NOT_FOUND_SLUG))!),
+  const resolved = await resolvePage(slug);
+  const [page, chrome, render, settings] = await Promise.all([
+    loadPage(resolved),
     getChrome(),
     getRenderer(),
+    getSiteSettings(),
   ]);
 
   return (
@@ -36,7 +48,7 @@ export default async function RootLayout({
           <Footer page={page} chrome={chrome} />
           <RawHtml html={render.html(page.afterFooter)} />
         </div>
-        <RawHtml html={render.html(page.tail)} />
+        <RawHtml html={render.html(settings.announcementOn === 'off' ? withoutAnnouncement(page.tail) : page.tail)} />
       </body>
     </html>
   );

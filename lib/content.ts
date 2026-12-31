@@ -1,6 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { cache } from 'react';
 import * as cheerio from 'cheerio';
+import { listRoutes } from '@/lib/cms/routes';
 import { getChromeOverride, getPageOverride, type Seo } from '@/lib/cms/store';
 
 export type HeadNode = { tag: string; attrs: Record<string, string>; html: string | null };
@@ -29,6 +31,35 @@ export const NOT_FOUND_SLUG = '404';
 
 export function slugFromSegments(segments: string[] | undefined): string {
   return segments && segments.length ? segments.join('_') : 'index';
+}
+
+export type Resolved = { kind: 'page'; slug: string } | { kind: 'redirect'; to: string } | { kind: 'notFound' };
+
+const NOT_FOUND: Resolved = { kind: 'notFound' };
+
+const resolveJoined = cache(async (joined: string): Promise<Resolved> => {
+  const segments = joined ? joined.split('/') : [];
+  if (segments.some((s) => s.includes('_')) || segments[0] === 'index' || segments[0] === NOT_FOUND_SLUG) return NOT_FOUND;
+
+  const routes = await listRoutes();
+  const requested = segments.length ? `/${joined}/` : '/';
+  const custom = routes.find((r) => r.path === requested);
+  if (custom) return custom.hidden ? NOT_FOUND : { kind: 'page', slug: custom.slug };
+
+  const slug = slugFromSegments(segments);
+  if (!getBasePage(slug)) return NOT_FOUND;
+  const route = routes.find((r) => r.slug === slug);
+  if (route?.hidden) return NOT_FOUND;
+  return route?.path ? { kind: 'redirect', to: route.path } : { kind: 'page', slug };
+});
+
+/** Decides which page an address shows. Shared by the page and the layout through React cache. */
+export const resolvePage = (segments: string[] | undefined): Promise<Resolved> => resolveJoined((segments ?? []).join('/'));
+
+/** The address visitors use for this page: its custom address, else the original. */
+export async function effectivePath(slug: string): Promise<string | null> {
+  const route = (await listRoutes()).find((r) => r.slug === slug);
+  return route?.path ?? getBasePage(slug)?.path ?? null;
 }
 
 export function listSlugs(): string[] {
@@ -71,6 +102,24 @@ function withSeo(head: HeadNode[], seo: Seo): HeadNode[] {
   });
 }
 
+/** Points canonical, og:url and twitter:url at the page's current address. */
+export function withPath(head: HeadNode[], from: string, to: string): HeadNode[] {
+  const swap = (value: string) => {
+    const origin = value.match(/^https?:\/\/[^/]+/)?.[0] ?? '';
+    const rest = value.slice(origin.length);
+    return rest.startsWith(from) ? origin + to + rest.slice(from.length) : value;
+  };
+  return head.map((n) => {
+    const attr =
+      n.tag === 'link' && n.attrs.rel === 'canonical'
+        ? 'href'
+        : n.tag === 'meta' && (n.attrs.property === 'og:url' || n.attrs.name === 'twitter:url' || n.attrs.property === 'twitter:url')
+          ? 'content'
+          : null;
+    return attr && n.attrs[attr] ? { ...n, attrs: { ...n.attrs, [attr]: swap(n.attrs[attr]) } } : n;
+  });
+}
+
 /** Base page with the admin's saved edits applied. Titles come back as plain text. */
 export async function getPage(slug: string): Promise<PageData | null> {
   const base = getBasePage(slug);
@@ -92,7 +141,7 @@ export async function getChrome(): Promise<Chrome> {
   };
 }
 
-/** Re-apply the live site's active-menu classes for this page (mirror of scripts/scrape.mjs). */
+/** Re-apply the active-menu classes for this page. */
 export function applyActive(html: string, patches: ActivePatch[]): string {
   let out = html;
   for (const p of patches) {

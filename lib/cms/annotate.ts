@@ -149,6 +149,10 @@ export function applyEdit(html: string, region: Region, id: string, edit: Elemen
 
   if (el.tagName === 'img') {
     if (edit.src) {
+      // A lightbox link to the old file must open the new one.
+      const oldSrcs = [node.attr('data-lazyload'), node.attr('data-src'), node.attr('src')];
+      const link = node.parent('a');
+      if (link.length && oldSrcs.includes(link.attr('href'))) link.attr('href', edit.src);
       node.attr('src', edit.src);
       // Lazy-load and responsive attributes would otherwise keep showing the old file.
       for (const attr of ['data-lazyload', 'data-src']) if (node.attr(attr) !== undefined) node.attr(attr, edit.src);

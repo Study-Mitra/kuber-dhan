@@ -15,6 +15,8 @@ const EDIT_CSS = `
 [data-kd-id] { cursor: pointer; }
 [data-kd-id]:hover { outline: 2px dashed #c89200 !important; outline-offset: 2px; }
 [data-kd-selected] { outline: 2px solid #0b2350 !important; outline-offset: 2px; }
+/* Theme hover overlays (gallery links) sit on top of the photo and would take the click. */
+*::before, *::after { pointer-events: none !important; }
 `;
 
 export default function PageEditor({ slug, path, seo }: { slug: string; path: string; seo: Seo }) {

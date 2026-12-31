@@ -1,0 +1,15 @@
+export const PAGE_NAMES: Record<string, string> = {
+  '/': 'Home',
+  '/about/': 'About us',
+  '/membership/': 'Membership',
+  '/deposit-schemes/': 'Deposit schemes',
+  '/loan-plans/': 'Loan plans',
+  '/kanyadaan-yojna/': 'Kanyadaan Yojna',
+  '/gallery/': 'Gallery',
+  '/news/': 'News & events',
+  '/online-payment/': 'Online payment',
+  '/contact/': 'Contact us',
+  '/careers/': 'Careers',
+  '/faq/': 'FAQ',
+  '/team/': 'Team',
+};

@@ -165,4 +165,89 @@ a.btn:hover,
   .elementor-image-box-img img {
     max-width: 140px;
   }
+  /* Home slider: hide the round thumbnails and arrows, they crowd a small screen. */
+  rs-bullets,
+  rs-arrow,
+  .tp-bullets,
+  .tparrows {
+    display: none !important;
+  }
+  /* Tables fit the screen; scroll sideways only if still too wide. */
+  .ea-advanced-data-table-wrap {
+    overflow-x: auto;
+  }
+  .ea-advanced-data-table {
+    width: 100% !important;
+  }
+  .ea-advanced-data-table th,
+  .ea-advanced-data-table td {
+    padding: 8px 6px !important;
+    font-size: 13px !important;
+  }
+  .ea-advanced-data-table p {
+    font-size: 13px !important;
+    margin: 0;
+  }
+  /* Footer: side gutter and a logo that scales down. */
+  .site-footer-custom .elementor-container {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+  .site-footer-custom .ct-image-single img {
+    max-width: 100%;
+    height: auto;
+  }
+  /* Floating contact icons: only WhatsApp, as a round button above the announcement bar and below menus. */
+  #side-menu-1 {
+    --sm-z-index: 900;
+    left: auto !important;
+    right: 12px;
+    top: auto !important;
+    bottom: 76px;
+    margin: 0 !important;
+    transform: none !important;
+  }
+  #side-menu-1 .sm-item:not(:first-child) {
+    display: none;
+  }
+  #side-menu-1 .sm-item {
+    margin: 0;
+    transform: none !important;
+  }
+  #side-menu-1 .sm-link {
+    width: 48px;
+    height: 48px;
+    justify-content: center;
+    border-radius: 50%;
+  }
+  #side-menu-1 .sm-icon {
+    width: auto;
+  }
+  #side-menu-1 .sm-label {
+    display: none;
+  }
+}
+
+@media (min-width: 1200px) {
+  /* A longer menu must not push the side button onto a second line. */
+  #ct-header .row {
+    flex-wrap: nowrap;
+  }
+  #ct-header .ct-header-navigation {
+    min-width: 0;
+  }
+  /* Item spacing and size shrink as the row fills up. */
+  #ct-header #menu-main-menu > li {
+    margin: 0 clamp(6px, 0.9vw, 17px);
+  }
+  #ct-header #menu-main-menu > li > a {
+    font-size: clamp(14px, 1.05vw, 16px);
+  }
+  /* The row is a fixed 1200px, so 8 items get tighter spacing whatever the screen width. */
+  #ct-header #menu-main-menu:has(> li:nth-child(8)) > li {
+    margin: 0 5px;
+  }
+  #ct-header #menu-main-menu:has(> li:nth-child(8)) > li > a {
+    font-size: 14px;
+  }
 }
